@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>کوییز اطلاعات عمومی</title>
+<meta name="claude:search" content="A Persian-language general knowledge quiz with eight multiple-choice questions. The player answers one question at a time, sees instant feedback, and gets a final score with a restart button. Clean, card-style look with light and dark themes. Similar to a trivia game.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f5f3ee;--card:#fff;--text:#1d1d1f;--muted:#6b6b70;--accent:#3b5bdb;--ok:#2f9e44;--bad:#e03131;--line:#e3e0d8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16171a;--card:#202226;--text:#f1f1f3;--muted:#9a9aa2;--accent:#748ffc;--ok:#51cf66;--bad:#ff6b6b;--line:#33353b}}
+:root[data-theme="dark"]{--bg:#16171a;--card:#202226;--text:#f1f1f3;--muted:#9a9aa2;--accent:#748ffc;--ok:#51cf66;--bad:#ff6b6b;--line:#33353b}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Vazirmatn",Tahoma,system-ui,sans-serif;min-height:100vh;display:flex;justify-content:center;padding:20px 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;width:100%;max-width:480px;align-self:flex-start}
+.top{display:flex;justify-content:space-between;color:var(--muted);font-size:14px;margin-bottom:10px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:22px}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+h1{font-size:20px;line-height:1.7;margin:0 0 18px}
+.opt{display:block;width:100%;text-align:right;font:inherit;color:inherit;background:transparent;border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;margin-bottom:10px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent)}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,transparent)}
+.btn{font:inherit;font-weight:700;background:var(--accent);color:#fff;border:0;border-radius:12px;padding:13px;width:100%;cursor:pointer;margin-top:6px}
+.score{font-size:56px;font-weight:700;text-align:center;margin:10px 0}
+.msg{text-align:center;color:var(--muted);margin-bottom:18px}
+.hide{display:none}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;background:radial-gradient(40% 40% at 20% 20%,color-mix(in srgb,var(--accent) 45%,transparent),transparent),radial-gradient(35% 35% at 80% 75%,color-mix(in srgb,#e64980 40%,transparent),transparent);filter:blur(30px);animation:drift 12s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(4%,-3%) scale(1.1)}}
+@keyframes float{50%{transform:translateY(-12px) rotate(6deg)}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent)}100%{box-shadow:0 0 0 18px transparent}}
+@keyframes pop{from{opacity:0;transform:translateY(14px)}}
+.by{text-align:center;color:var(--muted);font-size:13px;margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}
+#start{text-align:center;animation:pop .6s both}
+.logo{font-size:76px;display:inline-block;animation:float 3s ease-in-out infinite}
+#start h2{font-size:30px;margin:6px 0 8px;background:linear-gradient(90deg,var(--accent),#e64980);-webkit-background-clip:text;background-clip:text;color:transparent}
+#start p{color:var(--muted);margin:0 0 20px;line-height:1.9}
+.chips{display:flex;gap:8px;justify-content:center;margin-bottom:24px;flex-wrap:wrap}
+.chips span{border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:13px}
+#go{font-size:18px;padding:16px;border-radius:14px;background:linear-gradient(90deg,var(--accent),#e64980);animation:pulse 1.8s infinite}
+#go:active{transform:scale(.97)}
+</style>
+</head>
+<body>
+<main class="card">
+  <div id="start">
+    <div class="logo">🧠</div>
+    <h2>کوییز اطلاعات عمومی</h2>
+    <p>آماده‌ای ببینیم چقدر می‌دونی؟<br>به هر سوال جواب بده و امتیازت رو بساز!</p>
+    <div class="chips"><span>۸ سوال</span><span>🔀 هر بار سوال جدید</span><span>🏆 امتیاز نهایی</span></div>
+    <button class="btn" id="go">شروع کن 🚀</button>
+  </div>
+  <div id="quiz" class="hide">
+    <div class="top"><span id="n"></span><span id="s"></span></div>
+    <div class="bar"><i id="p"></i></div>
+    <h1 id="q"></h1>
+    <div id="o"></div>
+    <button class="btn hide" id="next">بعدی</button>
+  </div>
+  <div id="end" class="hide">
+    <div class="msg">کوییز تموم شد!</div>
+    <div class="score" id="fs"></div>
+    <div class="msg" id="fm"></div>
+    <button class="btn" id="again">دوباره بازی کن</button>
+  </div>
+<div class="by">تولید شده توسط Reza G</div>
+</main>
+<script>
+var POOL=[
+["پایتخت ترکیه کدام شهر است؟",["استانبول","آنکارا","ازمیر","بورسا"],1],
+["کدام سیاره به «سیاره سرخ» معروف است؟",["زهره","مشتری","مریخ","عطارد"],2],
+["شاعر کتاب «گلستان» کیست؟",["حافظ","سعدی","مولوی","فردوسی"],1],
+["بزرگ‌ترین اقیانوس جهان کدام است؟",["اطلس","هند","منجمد شمالی","آرام"],3],
+["آب از چه عناصری تشکیل شده است؟",["هیدروژن و اکسیژن","نیتروژن و اکسیژن","هیدروژن و کربن","هلیوم و اکسیژن"],0],
+["دماوند بلندترین قله کدام کشور است؟",["ترکیه","ایران","ارمنستان","افغانستان"],1],
+["یک سال نوری واحد اندازه‌گیری چیست؟",["زمان","سرعت","فاصله","نور"],2],
+["کدام حیوان بزرگ‌ترین پستاندار جهان است؟",["فیل","زرافه","نهنگ آبی","کوسه"],2],
+["بزرگ‌ترین کشور جهان از نظر مساحت کدام است؟",["روسیه","کانادا","چین","آمریکا"],0],
+["زمین چند قاره دارد؟",["۵","۶","۷","۸"],2],
+["نویسنده رمان «بوف کور» کیست؟",["صادق هدایت","جلال آل‌احمد","بزرگ علوی","نیما یوشیج"],0],
+["سریع‌ترین حیوان خشکی کدام است؟",["شیر","یوزپلنگ","اسب","گوزن"],1],
+["شاهنامه اثر کدام شاعر است؟",["فردوسی","نظامی","خیام","عطار"],0],
+["آمریکا چند ایالت دارد؟",["۴۸","۵۰","۵۲","۵۱"],1],
+["بیشترین گاز جو زمین کدام است؟",["اکسیژن","نیتروژن","دی‌اکسید کربن","آرگون"],1],
+["نماد شیمیایی طلا چیست؟",["Ag","Au","Gd","Go"],1],
+["تخت جمشید در کدام استان است؟",["اصفهان","یزد","فارس","خوزستان"],2],
+["بزرگ‌ترین دریاچه جهان کدام است؟",["خزر","ویکتوریا","سوپریور","بایکال"],0],
+["تلفن را چه کسی اختراع کرد؟",["ادیسون","گراهام بل","تسلا","مارکونی"],1],
+["بدن انسان بالغ چند استخوان دارد؟",["۱۰۶","۲۰۶","۳۰۶","۲۵۶"],1],
+["تابلوی مونالیزا اثر کیست؟",["داوینچی","میکل‌آنژ","پیکاسو","ون‌گوگ"],0],
+["پایتخت ژاپن کدام شهر است؟",["اوزاکا","کیوتو","توکیو","ناگویا"],2],
+["نزدیک‌ترین سیاره به خورشید کدام است؟",["زهره","عطارد","زمین","مریخ"],1],
+["قهرمان جام جهانی فوتبال ۲۰۲۲ کدام تیم بود؟",["فرانسه","آرژانتین","برزیل","کرواسی"],1],
+["کدام سیاره حلقه‌های معروفی دارد؟",["مشتری","زحل","مریخ","زهره"],1],
+["حاصل ۱۲ ضربدر ۱۲ چند است؟",["۱۲۴","۱۴۴","۱۳۴","۱۵۴"],1],
+["نخستین انسانی که به فضا رفت کیست؟",["نیل آرمسترانگ","یوری گاگارین","باز آلدرین","جان گلن"],1],
+["پایتخت ایتالیا کدام شهر است؟",["میلان","رم","ناپل","ونیز"],1],
+["سبک‌ترین عنصر جدول تناوبی کدام است؟",["هلیوم","هیدروژن","لیتیوم","اکسیژن"],1],
+["«مثنوی معنوی» اثر کیست؟",["مولوی","حافظ","سنایی","نظامی"],0],
+["بزرگ‌ترین سیاره منظومه شمسی کدام است؟",["زحل","مشتری","نپتون","زمین"],1],
+["ایران چند همسایه زمینی دارد؟",["۶","۷","۸","۹"],1],
+["بلندترین برج جهان کدام است؟",["برج خلیفه","برج ایفل","برج میلاد","برج شانگهای"],0],
+["پایتخت فرانسه کدام شهر است؟",["لیون","پاریس","مارسی","نیس"],1],
+["سال کبیسه چند روز دارد؟",["۳۶۴","۳۶۵","۳۶۶","۳۶۷"],2],
+["نخستین پرواز موتوری را چه کسانی انجام دادند؟",["برادران رایت","برادران لومیر","برادران گریم","برادران مونگولفیه"],0],
+["کدام عضو بدن ادرار تولید می‌کند؟",["کلیه","کبد","معده","ریه"],0],
+["بزرگ‌ترین عضو بدن انسان کدام است؟",["پوست","کبد","ریه","مغز"],0],
+["کتاب «القانون فی الطب» اثر کیست؟",["ابن‌سینا","رازی","فارابی","بیرونی"],0],
+["بلندترین قله جهان کدام است؟",["اورست","ک۲","کلیمانجارو","دماوند"],0],
+["زبان رسمی برزیل کدام است؟",["اسپانیایی","پرتغالی","انگلیسی","فرانسوی"],1],
+["واحد پول ژاپن چیست؟",["یوان","وون","ین","دلار"],2],
+["رنگین‌کمان چند رنگ اصلی دارد؟",["۵","۶","۷","۸"],2],
+["نقطه جوش آب در سطح دریا چند درجه سانتی‌گراد است؟",["۹۰","۱۰۰","۱۱۰","۸۰"],1],
+["«رومئو و ژولیت» اثر کیست؟",["شکسپیر","دیکنز","تولستوی","هوگو"],0],
+["«جنگ و صلح» اثر کیست؟",["داستایفسکی","تولستوی","چخوف","گورکی"],1],
+["دیوار بزرگ در کدام کشور است؟",["هند","چین","ژاپن","مغولستان"],1],
+["اهرام جیزه در کدام کشور قرار دارد؟",["عراق","مصر","سودان","لیبی"],1],
+["پایتخت کانادا کدام شهر است؟",["تورنتو","ونکوور","اتاوا","مونترال"],2],
+["پایتخت استرالیا کدام شهر است؟",["سیدنی","ملبورن","کانبرا","پرت"],2],
+["مسابقات ویمبلدون در کدام ورزش برگزار می‌شود؟",["گلف","تنیس","کریکت","رگبی"],1],
+["هر تیم فوتبال چند بازیکن در زمین دارد؟",["۹","۱۰","۱۱","۱۲"],2],
+["مسابقات المپیک هر چند سال یک‌بار برگزار می‌شود؟",["۲","۳","۴","۵"],2],
+["کدام ماه میلادی کمترین روز را دارد؟",["فوریه","آوریل","ژوئن","نوامبر"],0],
+["نظریه نسبیت از کیست؟",["نیوتن","اینشتین","گالیله","بور"],1],
+["قانون گرانش عمومی منسوب به کیست؟",["اینشتین","نیوتن","کپلر","کپرنیک"],1],
+["ماه تقریباً چند روزه یک بار به دور زمین می‌چرخد؟",["۷","۱۴","۲۷","۶۰"],2],
+["گیاهان در فوتوسنتز کدام گاز را جذب می‌کنند؟",["اکسیژن","دی‌اکسید کربن","نیتروژن","هیدروژن"],1],
+["ماده سبز رنگ گیاهان چندام است؟",["کلروفیل","کاروتن","هموگلوبین","ملانین"],0],
+["هموگلوبین در کدام سلول خونی قرار دارد؟",["گلبول قرمز","گلبول سفید","پلاکت","پلاسما"],0],
+["کدام فلز در دمای اتاق مایع است؟",["جیوه","آهن","مس","روی"],0],
+["ترکیب رنگ آبی و زرد چه رنگی می‌سازد؟",["سبز","بنفش","نارنجی","قهوه‌ای"],0],
+["حافظ اهل کدام شهر بود؟",["اصفهان","شیراز","مشهد","تبریز"],1],
+["پایتخت اسپانیا کدام شهر است؟",["بارسلونا","مادرید","سویل","والنسیا"],1],
+["بزرگ‌ترین جزیره جهان کدام است؟",["گرینلند","ماداگاسکار","بورنئو","ایسلند"],0],
+["کوچک‌ترین قاره جهان کدام است؟",["اروپا","استرالیا","جنوبگان","آفریقا"],1],
+["مجموع زوایای داخلی یک مثلث چند درجه است؟",["۹۰","۱۸۰","۲۷۰","۳۶۰"],1],
+["جذر ۸۱ چند است؟",["۷","۸","۹","۱۱"],2],
+["حاصل ۷ ضربدر ۸ چند است؟",["۵۴","۵۶","۶۴","۴۸"],1],
+["نخستین زنی که جایزه نوبل گرفت کیست؟",["ماری کوری","مادر ترزا","ملاله یوسف‌زی","فلورانس نایتینگل"],0],
+["نخستین ایرانی برنده جایزه نوبل کیست؟",["شیرین عبادی","مریم میرزاخانی","نرگس محمدی","لطفی زاده"],0],
+["واحد اندازه‌گیری نیرو چیست؟",["وات","نیوتن","ژول","پاسکال"],1]
+];
+var seen=[];
+function shuf(a){a=a.slice();for(var k=a.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1)),t=a[k];a[k]=a[j];a[j]=t}return a}
+function newRound(){
+  var ids=POOL.map(function(_,k){return k}),fresh=ids.filter(function(k){return seen.indexOf(k)<0});
+  if(fresh.length<8){seen=[];fresh=ids}
+  var pick8=shuf(fresh).slice(0,8);
+  seen=seen.concat(pick8);
+  return pick8.map(function(k){
+    var d=POOL[k],right=d[1][d[2]],o=shuf(d[1]);
+    return [d[0],o,o.indexOf(right)];
+  });
+}
+var Q=[],i=0,sc=0,done=false;
+var $=function(id){return document.getElementById(id)};
+function show(){
+  done=false;var d=Q[i];
+  $("n").textContent="سوال "+(i+1)+" از "+Q.length;
+  $("s").textContent="امتیاز: "+sc;
+  $("p").style.width=(i/Q.length*100)+"%";
+  $("q").textContent=d[0];
+  $("o").innerHTML="";$("next").classList.add("hide");
+  d[1].forEach(function(t,k){
+    var b=document.createElement("button");b.className="opt";b.textContent=t;
+    b.onclick=function(){pick(k)};$("o").appendChild(b);
+  });
+}
+function pick(k){
+  if(done)return;done=true;
+  var a=Q[i][2],bs=$("o").children;
+  if(k===a)sc++;else bs[k].classList.add("bad");
+  bs[a].classList.add("ok");
+  for(var j=0;j<bs.length;j++)bs[j].disabled=true;
+  $("s").textContent="امتیاز: "+sc;
+  $("next").textContent=i===Q.length-1?"دیدن نتیجه":"بعدی";
+  $("next").classList.remove("hide");
+}
+$("next").onclick=function(){
+  i++;
+  if(i>=Q.length){
+    $("quiz").classList.add("hide");$("end").classList.remove("hide");
+    $("fs").textContent=sc+" از "+Q.length;
+    $("fm").textContent=sc>=7?"عالی بود! 🏆":sc>=4?"خوب بود، می‌تونی بهتر هم بشی 👍":"دفعه بعد بهتر می‌شه 💪";
+  }else show();
+};
+$("again").onclick=function(){i=0;sc=0;Q=newRound();$("end").classList.add("hide");$("quiz").classList.remove("hide");show()};
+$("go").onclick=function(){Q=newRound();$("start").classList.add("hide");$("quiz").classList.remove("hide");show()};
+</script>
+</body>
+</html>
